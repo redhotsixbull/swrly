@@ -181,6 +181,40 @@ void main() {
       client.onUnsubscribe<int>(['user', 1]);
     });
 
+    test('a failing invalidation refetch is not an unhandled async error',
+        () async {
+      // Nothing awaits the refetch an invalidation starts, so unless the
+      // client handles its error itself, a failure surfaces twice: once in
+      // `state.error` (correct) and once as an uncaught zone error (an app's
+      // crash reporter fires for a normal, rendered error state).
+      final uncaught = <Object>[];
+      await runZonedGuarded(() async {
+        final client = QueryClient();
+        var calls = 0;
+        Future<int> fn() async {
+          calls += 1;
+          if (calls > 1) throw StateError('server down');
+          return 1;
+        }
+
+        client.onSubscribe<int>(['user', 1]);
+        await client.fetchQuery<int>(
+            key: ['user', 1], fn: fn, retry: 0,
+            staleTime: const Duration(minutes: 5));
+        client.invalidateQueries(['user']);
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+
+        expect(calls, 2);
+        final state = client.stateOf<int>(['user', 1]);
+        expect(state.isError, isTrue, reason: 'the error is on the state');
+        expect(state.data, 1, reason: 'last good data is kept (SPEC §5)');
+        client.onUnsubscribe<int>(['user', 1]);
+      }, (error, _) => uncaught.add(error));
+
+      expect(uncaught, isEmpty,
+          reason: 'the refetch error must not also escape as uncaught');
+    });
+
     test('refetch:false only marks stale, never refetches', () async {
       final client = QueryClient();
       var calls = 0;
@@ -404,7 +438,7 @@ void main() {
           textDirection: TextDirection.ltr,
           child: MutationBuilder<int, int>(
             mutationFn: (v) async => throw StateError('nope'),
-            onError: (e, _, __) => capturedError = e,
+            onError: (e, _, _) => capturedError = e,
             builder: (context, mutate, state) {
               trigger = mutate;
               if (state.isError) return const Text('failed');
@@ -432,7 +466,7 @@ void main() {
           textDirection: TextDirection.ltr,
           child: MutationBuilder<int, int>(
             mutationFn: (v) => gate.future,
-            onSuccess: (_, __) => onSuccessCalls += 1,
+            onSuccess: (_, _) => onSuccessCalls += 1,
             onSettled: (_) => onSettledCalls += 1,
             builder: (context, mutate, state) {
               trigger = mutate;
@@ -652,7 +686,7 @@ void main() {
           textDirection: TextDirection.ltr,
           child: MutationBuilder<int, int>(
             mutationFn: (v) => gate.future,
-            onError: (_, __, ___) => onErrorCalls += 1,
+            onError: (_, _, _) => onErrorCalls += 1,
             onSettled: (_) => onSettledCalls += 1,
             builder: (context, mutate, state) {
               trigger = mutate;
@@ -849,7 +883,7 @@ void main() {
               client.setQueryData<int>(['count'], (prev ?? 0) + delta);
               return () => client.setQueryData<int>(['count'], prev as int);
             },
-            onError: (e, _, __) => capturedError = e,
+            onError: (e, _, _) => capturedError = e,
             builder: (context, mutate, state) {
               trigger = mutate;
               return const Text('x');
@@ -1855,7 +1889,7 @@ void main() {
                     refetchInterval: const Duration(milliseconds: 40),
                     enabled: enabled,
                     client: client,
-                    builder: (_, s, __) => const SizedBox(),
+                    builder: (_, s, _) => const SizedBox(),
                   ),
                   GestureDetector(
                     onTap: () => setSt(() => enabled = !enabled),
@@ -1959,7 +1993,7 @@ void main() {
             textDirection: TextDirection.ltr,
             child: MutationBuilder<int, int>(
               mutationFn: (v) async => v * 2,
-              onSuccess: (_, __) => throw StateError('callback blew up'),
+              onSuccess: (_, _) => throw StateError('callback blew up'),
               onSettled: (_) => settled += 1,
               builder: (context, mutate, state) {
                 doMutate = mutate;
@@ -1993,7 +2027,7 @@ void main() {
             textDirection: TextDirection.ltr,
             child: MutationBuilder<int, int>(
               mutationFn: (v) async => throw StateError('write failed'),
-              onError: (_, __, ___) => throw StateError('handler blew up'),
+              onError: (_, _, _) => throw StateError('handler blew up'),
               onSettled: (_) => settled += 1,
               builder: (context, mutate, state) {
                 doMutate = mutate;

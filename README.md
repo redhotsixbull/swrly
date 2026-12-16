@@ -168,7 +168,7 @@ create demo, differing only in *how client state is threaded to the UI*.
 |---|---|---|
 | **StatefulWidget (`setState`)** | `setState` | [`patterns/plain`](example/lib/patterns/plain) |
 | **Provider** | `ChangeNotifier` (no `List<Post>` inside!) | [`patterns/provider`](example/lib/patterns/provider) |
-| **Riverpod** | `StateProvider` — swrly runs beside, not underneath | [`patterns/riverpod`](example/lib/patterns/riverpod) |
+| **Riverpod** | `NotifierProvider` — swrly runs beside, not underneath | [`patterns/riverpod`](example/lib/patterns/riverpod) |
 | **Bloc / Cubit** | `Cubit<String>` — repo calls `Query.fetch()` | [`patterns/bloc`](example/lib/patterns/bloc) |
 | **flutter_hooks** | `useState` + `useSwrlyQuery` from [`swrly_hooks`](https://pub.dev/packages/swrly_hooks) | [`patterns/hooks`](example/lib/patterns/hooks) |
 

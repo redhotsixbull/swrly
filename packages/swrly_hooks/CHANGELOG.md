@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.4.1
+
+**The first stable `swrly_hooks` on pub.dev.** `0.4.0` was tagged in the
+repository but never published — pub.dev's newest version stayed
+`0.4.0-dev.1` — so the two fixes listed under 0.4.0 below never reached anyone
+installing the package. This release carries them. Released alongside
+`swrly 0.4.1`.
+
+- **New: `example/main.dart`** — a complete single-file app (a query, a
+  mutation that invalidates it) on `package:flutter/widgets.dart` alone. The
+  package had no example, which pub.dev scores. `test/example_test.dart` runs
+  it: it has to load the list, add to it and show the refetch, not merely
+  compile.
+- **New: `test/design_system_neutral_test.dart`** — fails the suite if `lib/`
+  or the example imports Material or Cupertino (in-framework or standalone),
+  or if either becomes a runtime dependency.
+- Tests import `package:material_ui/material_ui.dart` (a **dev** dependency):
+  Flutter 3.50 deprecated `package:flutter/material.dart`. Running the tests
+  needs Flutter 3.47 or newer; using the package does not, and the minimum SDK
+  is unchanged.
+- `flutter_lints` 5 → 6.
+
+No source changes under `lib/` since 0.4.0.
+
 ## 0.4.0
 
 Stable release alongside `swrly 0.4.0`.

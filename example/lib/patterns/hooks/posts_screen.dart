@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:swrly/swrly.dart';
 import 'package:swrly_hooks/swrly_hooks.dart';
@@ -64,7 +64,7 @@ class PostsScreen extends HookWidget {
       onRefresh: () => postsQuery.refetch().then((_) {}),
       child: ListView.separated(
         itemCount: filtered.length,
-        separatorBuilder: (_, __) => const Divider(height: 1),
+        separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, i) => PostTile(
           post: filtered[i],
           onTap: () => showPostDetail(context, filtered[i].id),

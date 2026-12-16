@@ -4,9 +4,14 @@ include: package:flutter_lints/flutter.yaml
 # independently in CI (see .github/workflows/ci.yml). Excluding them here
 # stops the root `flutter analyze` from choking on their deps (which are
 # not deps of the top-level swrly package).
+#
+# `build/**` is what the Flutter tool adds itself on `flutter pub get` (3.47+)
+# when it is missing; committing it keeps a plain `pub get` from dirtying the
+# tree.
 analyzer:
   exclude:
     - packages/**
+    - build/**
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

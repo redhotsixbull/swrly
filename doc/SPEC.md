@@ -45,6 +45,10 @@ the test suite (`test/swrly_test.dart`) pins down.
   last successful `data`** (`isError && hasData` is possible).
 - The thrown error propagates to the `fetchQuery` awaiter (widgets swallow it;
   the error is on `state.error`).
+- A fetch the client starts on its own — an invalidation refetch, a polling
+  tick — MUST NOT report its error as an unhandled async error: nobody awaits
+  it, and the error is already on `state.error`. A caller that does await it
+  (a `fetchQuery` that joins it in flight) still receives the error.
 - Entering a fetch (`loading`/background refetch) and a subsequent success MUST
   clear any `error`/`stackTrace` from a previous failure. An `error`/`stackTrace`
   MUST NOT leak into a later non-error state. (`QueryState.copyWith` uses a
@@ -247,6 +251,17 @@ the test suite (`test/swrly_test.dart`) pins down.
   `placeholderData` / `keepPreviousData` the view overlays flags the cache never
   sets, so a placeholder→real transition MUST still rebuild. Default (`null`)
   rebuilds on every state change.
+
+## 12. Design-system neutrality
+
+- `lib/` (and `packages/swrly_hooks/lib/`) MUST NOT import Material or
+  Cupertino — neither `package:flutter/material.dart` / `cupertino.dart` nor
+  `package:material_ui` / `package:cupertino_ui` — and neither may be a runtime
+  dependency of either package. The widgets (`QueryBuilder`, `MutationBuilder`)
+  build on `package:flutter/widgets.dart` alone, so the package works the same
+  under any design system and does not raise a consumer's minimum Flutter
+  version on a design library's behalf. Pinned by
+  `test/design_system_neutral_test.dart` in each package.
 
 ## Not yet (out of scope)
 Infinite queries, `select`, request cancellation, window-focus refetch,

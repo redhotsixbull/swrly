@@ -158,7 +158,7 @@ Manual invalidation sites port trivially:
 ### 5. Model after the pattern
 
 [`example/lib/patterns/riverpod/`](../../../example/lib/patterns/riverpod/)
-shows the coexistence — `StateProvider` for search text, `QueryBuilder`
+shows the coexistence — a `Notifier` (`NotifierProvider`) for search text, `QueryBuilder`
 for the list.
 
 ### 6. Do NOT

@@ -228,7 +228,7 @@ class QueryClient {
     // correct type argument later (last-writer-wins, see [QueryEntry.refetcher]).
     entry.refetcher = () {
       entry._inflight =
-          _runFetch<T>(entry, fn, retry: retry, retryDelay: retryDelay);
+          _unawaited(_runFetch<T>(entry, fn, retry: retry, retryDelay: retryDelay));
     };
 
     _syncInterval(entry, refetchInterval);
@@ -269,7 +269,7 @@ class QueryClient {
     final entry = _entryFor<T>(key);
     entry.refetcher = () {
       entry._inflight =
-          _runFetch<T>(entry, fn, retry: retry, retryDelay: retryDelay);
+          _unawaited(_runFetch<T>(entry, fn, retry: retry, retryDelay: retryDelay));
     };
     _syncInterval(entry, refetchInterval);
     _armGcIfIdle(entry);
@@ -300,12 +300,20 @@ class QueryClient {
       // than the poll interval would otherwise supersede its own generation
       // every tick, so a continuously slow query would never commit a result.
       if (entry._inflight != null) return;
+      // The refetcher marks its fetch as handled (see [_unawaited]).
       entry.refetcher?.call();
-      // Attach a no-op error handler so a rejected polling fetch is not
-      // reported as an unhandled async error — the error already lives in
-      // `state.error` via `_runFetch`'s catch path.
-      entry._inflight?.then<void>((_) {}, onError: (_, __) {});
     });
+  }
+
+  /// Marks [fetch] as handled and returns it. A refetch started by the client
+  /// itself — an invalidation, a polling tick — has no caller awaiting it, so
+  /// a rejection would otherwise surface as an unhandled async error *as well
+  /// as* in `state.error`, where `_runFetch` already puts it. Anyone who does
+  /// await the returned future (a `fetchQuery` joining it in flight) still
+  /// receives the error.
+  Future<T> _unawaited<T>(Future<T> fetch) {
+    fetch.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return fetch;
   }
 
   Future<T> _runFetch<T>(
