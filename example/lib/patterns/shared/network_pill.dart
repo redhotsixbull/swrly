@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
 
@@ -26,7 +26,7 @@ class NetworkPill extends StatelessWidget {
             const SizedBox(width: 6),
             ValueListenableBuilder<int>(
               valueListenable: Api.instance.calls,
-              builder: (_, n, __) => Text(
+              builder: (_, n, _) => Text(
                 'dio: $n',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,

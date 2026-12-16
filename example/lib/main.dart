@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:swrly/swrly.dart';
 
 import 'patterns/patterns_home.dart';
@@ -224,7 +224,7 @@ class _NetworkPanel extends StatelessWidget {
                   style: TextStyle(fontWeight: FontWeight.w600)),
               ValueListenableBuilder<int>(
                 valueListenable: Net.calls,
-                builder: (_, n, __) => Text('$n',
+                builder: (_, n, _) => Text('$n',
                     style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -240,7 +240,7 @@ class _NetworkPanel extends StatelessWidget {
             height: 88,
             child: ValueListenableBuilder<List<String>>(
               valueListenable: Net.log,
-              builder: (_, lines, __) => ListView(
+              builder: (_, lines, _) => ListView(
                 reverse: true,
                 children: [
                   for (final l in lines.reversed)
@@ -341,7 +341,7 @@ class _PostsList extends StatelessWidget {
               opacity: state.isPlaceholderData ? 0.45 : 1,
               child: ListView.separated(
                 itemCount: posts.length,
-                separatorBuilder: (_, __) => const Divider(height: 1),
+                separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (context, i) {
                   final p = posts[i];
                   return ListTile(
@@ -486,17 +486,23 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Scrollable: a transport error's message runs to several lines, and on a
+    // short window the list area this sits in is under 200px tall — a plain
+    // Column overflowed there.
     return Center(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.error_outline, color: Colors.red, size: 44),
-        const SizedBox(height: 8),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Text('$error', textAlign: TextAlign.center),
-        ),
-        const SizedBox(height: 12),
-        FilledButton.tonal(onPressed: onRetry, child: const Text('Retry')),
-      ]),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.error_outline, color: Colors.red, size: 44),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Text('$error', textAlign: TextAlign.center),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.tonal(onPressed: onRetry, child: const Text('Retry')),
+        ]),
+      ),
     );
   }
 }
@@ -531,7 +537,7 @@ class _CreatePostFormState extends State<_CreatePostForm> {
               ),
               ValueListenableBuilder<bool>(
                 valueListenable: Net.failCreate,
-                builder: (_, fail, __) => Semantics(
+                builder: (_, fail, _) => Semantics(
                   label: 'fail-create-toggle',
                   child: Switch(
                     value: fail,

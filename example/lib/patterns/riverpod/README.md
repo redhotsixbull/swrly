@@ -1,6 +1,6 @@
 # Riverpod × swrly
 
-**Client state**: `StateProvider<String>` for the search filter.
+**Client state**: a `Notifier<String>` (`NotifierProvider`) for the search filter.
 **Server state**: `postsQuery` / `postQuery(id)` via `QueryBuilder.of(...)`.
 
 ## Why not `FutureProvider.family` for the posts?

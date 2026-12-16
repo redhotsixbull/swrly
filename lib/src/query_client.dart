@@ -304,7 +304,7 @@ class QueryClient {
       // Attach a no-op error handler so a rejected polling fetch is not
       // reported as an unhandled async error — the error already lives in
       // `state.error` via `_runFetch`'s catch path.
-      entry._inflight?.then<void>((_) {}, onError: (_, __) {});
+      entry._inflight?.then<void>((_) {}, onError: (_, _) {});
     });
   }
 

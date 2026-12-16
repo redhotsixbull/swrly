@@ -248,6 +248,17 @@ the test suite (`test/swrly_test.dart`) pins down.
   sets, so a placeholder→real transition MUST still rebuild. Default (`null`)
   rebuilds on every state change.
 
+## 12. Design-system neutrality
+
+- `lib/` (and `packages/swrly_hooks/lib/`) MUST NOT import Material or
+  Cupertino — neither `package:flutter/material.dart` / `cupertino.dart` nor
+  `package:material_ui` / `package:cupertino_ui` — and neither may be a runtime
+  dependency of either package. The widgets (`QueryBuilder`, `MutationBuilder`)
+  build on `package:flutter/widgets.dart` alone, so the package works the same
+  under any design system and does not raise a consumer's minimum Flutter
+  version on a design library's behalf. Pinned by
+  `test/design_system_neutral_test.dart` in each package.
+
 ## Not yet (out of scope)
 Infinite queries, `select`, request cancellation, window-focus refetch,
 persistence, devtools, and a non-widget `QueryObserver` that owns its

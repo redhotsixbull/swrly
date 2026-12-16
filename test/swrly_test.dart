@@ -404,7 +404,7 @@ void main() {
           textDirection: TextDirection.ltr,
           child: MutationBuilder<int, int>(
             mutationFn: (v) async => throw StateError('nope'),
-            onError: (e, _, __) => capturedError = e,
+            onError: (e, _, _) => capturedError = e,
             builder: (context, mutate, state) {
               trigger = mutate;
               if (state.isError) return const Text('failed');
@@ -432,7 +432,7 @@ void main() {
           textDirection: TextDirection.ltr,
           child: MutationBuilder<int, int>(
             mutationFn: (v) => gate.future,
-            onSuccess: (_, __) => onSuccessCalls += 1,
+            onSuccess: (_, _) => onSuccessCalls += 1,
             onSettled: (_) => onSettledCalls += 1,
             builder: (context, mutate, state) {
               trigger = mutate;
@@ -652,7 +652,7 @@ void main() {
           textDirection: TextDirection.ltr,
           child: MutationBuilder<int, int>(
             mutationFn: (v) => gate.future,
-            onError: (_, __, ___) => onErrorCalls += 1,
+            onError: (_, _, _) => onErrorCalls += 1,
             onSettled: (_) => onSettledCalls += 1,
             builder: (context, mutate, state) {
               trigger = mutate;
@@ -849,7 +849,7 @@ void main() {
               client.setQueryData<int>(['count'], (prev ?? 0) + delta);
               return () => client.setQueryData<int>(['count'], prev as int);
             },
-            onError: (e, _, __) => capturedError = e,
+            onError: (e, _, _) => capturedError = e,
             builder: (context, mutate, state) {
               trigger = mutate;
               return const Text('x');
@@ -1855,7 +1855,7 @@ void main() {
                     refetchInterval: const Duration(milliseconds: 40),
                     enabled: enabled,
                     client: client,
-                    builder: (_, s, __) => const SizedBox(),
+                    builder: (_, s, _) => const SizedBox(),
                   ),
                   GestureDetector(
                     onTap: () => setSt(() => enabled = !enabled),
@@ -1959,7 +1959,7 @@ void main() {
             textDirection: TextDirection.ltr,
             child: MutationBuilder<int, int>(
               mutationFn: (v) async => v * 2,
-              onSuccess: (_, __) => throw StateError('callback blew up'),
+              onSuccess: (_, _) => throw StateError('callback blew up'),
               onSettled: (_) => settled += 1,
               builder: (context, mutate, state) {
                 doMutate = mutate;
@@ -1993,7 +1993,7 @@ void main() {
             textDirection: TextDirection.ltr,
             child: MutationBuilder<int, int>(
               mutationFn: (v) async => throw StateError('write failed'),
-              onError: (_, __, ___) => throw StateError('handler blew up'),
+              onError: (_, _, _) => throw StateError('handler blew up'),
               onSettled: (_) => settled += 1,
               builder: (context, mutate, state) {
                 doMutate = mutate;

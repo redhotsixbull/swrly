@@ -1,3 +1,29 @@
+## 0.4.1
+
+Housekeeping for current Flutter — no behaviour changes, no API changes.
+
+- **The example imports `package:material_ui/material_ui.dart`.** Flutter 3.50
+  deprecated `package:flutter/material.dart`, which made `flutter analyze` fail
+  on current stable (12 infos, all in the example — `lib/` never imported it).
+  `material_ui` is a dependency of the example only; the package's own
+  dependencies and minimum SDK are unchanged.
+- **New: `test/design_system_neutral_test.dart`** — fails the suite if anything
+  under `lib/` imports Material or Cupertino (in-framework or standalone), or
+  if either becomes a runtime dependency. Stated as SPEC §12.
+- **Example dependencies moved to their current majors**: `flutter_riverpod`
+  2 → 3, `flutter_bloc` 8 → 9, `flutter_hooks` 0.20 → 0.21, `cupertino_icons`
+  1 → 2. Riverpod 3 moved `StateProvider` to its legacy library, so the
+  Riverpod pattern demo keeps its client state in a `Notifier` instead.
+- **Example fix: the error view overflowed on a short window.** A transport
+  error's message runs to several lines and the view was a plain `Column`; it
+  scrolls now.
+- The example's smoke test looked for a title the app no longer has, and behind
+  that hit the overflow above. It had been failing unnoticed because CI only
+  ran the packages' tests; fixed, and CI runs the example's tests too.
+- `flutter_lints` 5 → 6: `unnecessary_underscores` in 22 places (one in `lib/`,
+  an unused callback parameter — no behaviour change).
+- Released alongside `swrly_hooks 0.4.1`, its first stable version on pub.dev.
+
 ## 0.4.0
 
 The v0.4 line, stable. Four additive ergonomic knobs and the fixes from the
