@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:swrly/swrly.dart';
 
@@ -9,7 +9,7 @@ import 'search_provider.dart';
 
 /// Pattern: **Riverpod** × swrly.
 ///
-/// - Riverpod owns the search filter (client state) via `StateProvider`.
+/// - Riverpod owns the search filter (client state) via a `Notifier`.
 /// - `swrly` owns the posts list, detail, and create mutation.
 ///
 /// Notice what's NOT here: no `FutureProvider.family` for the posts list,
@@ -34,13 +34,13 @@ class PostsScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
             child: TextField(
               decoration: const InputDecoration(
-                hintText: 'Search posts (client state via StateProvider)',
+                hintText: 'Search posts (client state via a Notifier)',
                 prefixIcon: Icon(Icons.search),
                 isDense: true,
                 border: OutlineInputBorder(),
               ),
               onChanged: (v) =>
-                  ref.read(searchProvider.notifier).state = v,
+                  ref.read(searchProvider.notifier).set(v),
             ),
           ),
         ),
@@ -66,7 +66,7 @@ class PostsScreen extends ConsumerWidget {
                     onRefresh: refetch,
                     child: ListView.separated(
                       itemCount: filtered.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (context, i) => PostTile(
                         post: filtered[i],
                         onTap: () => showPostDetail(context, filtered[i].id),

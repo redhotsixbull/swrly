@@ -1,1 +1,7 @@
 include: package:flutter_lints/flutter.yaml
+
+# Added by the Flutter tool on `flutter pub get` (3.47+) when missing; committed
+# so a plain `pub get` leaves the tree clean.
+analyzer:
+  exclude:
+    - build/**

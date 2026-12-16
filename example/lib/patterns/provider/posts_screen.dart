@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:swrly/swrly.dart';
 
@@ -70,13 +70,13 @@ class _PostsScreenBody extends StatelessWidget {
                 // Consumer here — only this subtree rebuilds when the search
                 // changes; the outer QueryBuilder doesn't refire the request.
                 return Consumer<SearchNotifier>(
-                  builder: (_, search, __) {
+                  builder: (_, search, _) {
                     final filtered = filterPosts(posts, search.query);
                     return RefreshIndicator(
                       onRefresh: refetch,
                       child: ListView.separated(
                         itemCount: filtered.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (context, i) => PostTile(
                           post: filtered[i],
                           onTap: () => showPostDetail(context, filtered[i].id),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:swrly/swrly.dart';
 
 import '../shared/network_pill.dart';
@@ -66,7 +66,7 @@ class _PostsScreenState extends State<PostsScreen> {
                   onRefresh: refetch,
                   child: ListView.separated(
                     itemCount: filtered.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, i) => PostTile(
                       post: filtered[i],
                       onTap: () => showPostDetail(context, filtered[i].id),

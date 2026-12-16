@@ -8,7 +8,7 @@
 // Every interactive control carries a `Key('demo-…')` so Playwright can drive
 // it by selector without depending on text position.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:swrly/swrly.dart';
 
 /// Standalone client so the demo's counters are isolated from the rest of
@@ -197,7 +197,7 @@ class _MutationRetrySectionState extends State<_MutationRetrySection> {
           _lastResult = data;
           _lastError = null;
         }),
-        onError: (e, _, __) => setState(() {
+        onError: (e, _, _) => setState(() {
           _lastError = e.toString();
           _lastResult = null;
         }),

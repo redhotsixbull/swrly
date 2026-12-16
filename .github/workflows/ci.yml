@@ -10,7 +10,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -20,11 +20,17 @@ jobs:
         run: flutter analyze
       - name: Test root
         run: flutter test
+      # The example is its own package: the root `flutter analyze` covers its
+      # code, but nothing ran its tests — and its one test had been failing
+      # unnoticed (a stale title, then a layout overflow behind it).
+      - name: Test example
+        working-directory: example
+        run: flutter test
 
   test_swrly_hooks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           channel: stable

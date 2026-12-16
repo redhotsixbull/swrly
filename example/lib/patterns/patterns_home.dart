@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'bloc/posts_screen.dart' as bloc_pattern;
@@ -32,7 +32,7 @@ class PatternsHome extends StatelessWidget {
           ),
           _PatternTile(
             title: 'Riverpod',
-            subtitle: 'StateProvider for client state, swrly for server state',
+            subtitle: 'A Notifier for client state, swrly for server state',
             builder: (_) => const ProviderScope(
               child: riverpod_pattern.PostsScreen(),
             ),
