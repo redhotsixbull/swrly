@@ -1,7 +1,14 @@
 ## 0.4.1
 
-Housekeeping for current Flutter — no behaviour changes, no API changes.
+One fix, plus housekeeping for current Flutter. No API changes.
 
+- **Fixed: a failing invalidation refetch was also reported as an unhandled
+  async error.** `invalidateQueries` starts a refetch nobody awaits; when it
+  failed, the error correctly landed in `state.error` but also escaped to the
+  zone — so an app's crash reporter fired for an ordinary, rendered error
+  state. Polling ticks already handled this; every fetch the client starts on
+  its own now does (SPEC §5). A `fetchQuery` that joins such a fetch in flight
+  still receives the error.
 - **The example imports `package:material_ui/material_ui.dart`.** Flutter 3.50
   deprecated `package:flutter/material.dart`, which made `flutter analyze` fail
   on current stable (12 infos, all in the example — `lib/` never imported it).

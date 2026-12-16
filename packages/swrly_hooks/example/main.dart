@@ -89,16 +89,25 @@ class AddTodoButton extends HookWidget {
     final add = useSwrlyMutation<String, String>(api.addTodo);
     final saving = add.state.isLoading;
 
-    return GestureDetector(
-      onTap: saving
-          ? null
-          : () async {
-              await add.mutate('Try swrly_hooks');
-              // The write changed what the server would return: mark the
-              // list stale and let every subscriber refetch.
-              todosQuery.invalidate();
-            },
-      child: Text(saving ? 'Saving…' : '+ Add a todo'),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: saving
+              ? null
+              : () async {
+                  // `mutate` does not throw: a failed write lands in
+                  // `add.state.error` (shown below).
+                  await add.mutate('Try swrly_hooks');
+                  // Refetch either way. After a success the list changed;
+                  // after a failure the server may still have applied part of
+                  // the write, and a refetch is the cheap way to find out.
+                  todosQuery.invalidate();
+                },
+          child: Text(saving ? 'Saving…' : '+ Add a todo'),
+        ),
+        if (add.state.isError) Text('Could not save: ${add.state.error}'),
+      ],
     );
   }
 }

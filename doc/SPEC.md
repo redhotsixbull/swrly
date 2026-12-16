@@ -45,6 +45,10 @@ the test suite (`test/swrly_test.dart`) pins down.
   last successful `data`** (`isError && hasData` is possible).
 - The thrown error propagates to the `fetchQuery` awaiter (widgets swallow it;
   the error is on `state.error`).
+- A fetch the client starts on its own — an invalidation refetch, a polling
+  tick — MUST NOT report its error as an unhandled async error: nobody awaits
+  it, and the error is already on `state.error`. A caller that does await it
+  (a `fetchQuery` that joins it in flight) still receives the error.
 - Entering a fetch (`loading`/background refetch) and a subsequent success MUST
   clear any `error`/`stackTrace` from a previous failure. An `error`/`stackTrace`
   MUST NOT leak into a later non-error state. (`QueryState.copyWith` uses a

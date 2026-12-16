@@ -4,7 +4,9 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.9.2
+  # material_ui needs Dart 3.13 / Flutter 3.47. The package itself keeps its
+  # own, lower floor — this is the example app's.
+  sdk: ^3.13.0
 
 dependencies:
   flutter:

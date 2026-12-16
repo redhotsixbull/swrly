@@ -181,6 +181,40 @@ void main() {
       client.onUnsubscribe<int>(['user', 1]);
     });
 
+    test('a failing invalidation refetch is not an unhandled async error',
+        () async {
+      // Nothing awaits the refetch an invalidation starts, so unless the
+      // client handles its error itself, a failure surfaces twice: once in
+      // `state.error` (correct) and once as an uncaught zone error (an app's
+      // crash reporter fires for a normal, rendered error state).
+      final uncaught = <Object>[];
+      await runZonedGuarded(() async {
+        final client = QueryClient();
+        var calls = 0;
+        Future<int> fn() async {
+          calls += 1;
+          if (calls > 1) throw StateError('server down');
+          return 1;
+        }
+
+        client.onSubscribe<int>(['user', 1]);
+        await client.fetchQuery<int>(
+            key: ['user', 1], fn: fn, retry: 0,
+            staleTime: const Duration(minutes: 5));
+        client.invalidateQueries(['user']);
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+
+        expect(calls, 2);
+        final state = client.stateOf<int>(['user', 1]);
+        expect(state.isError, isTrue, reason: 'the error is on the state');
+        expect(state.data, 1, reason: 'last good data is kept (SPEC §5)');
+        client.onUnsubscribe<int>(['user', 1]);
+      }, (error, _) => uncaught.add(error));
+
+      expect(uncaught, isEmpty,
+          reason: 'the refetch error must not also escape as uncaught');
+    });
+
     test('refetch:false only marks stale, never refetches', () async {
       final client = QueryClient();
       var calls = 0;
